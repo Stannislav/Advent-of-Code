@@ -17,3 +17,4 @@ My solutions for the Advent of Code challenges.
 - [2023](aoc2023) - Golang
 - [2024](aoc2024) - Kotlin
 - [2025](aoc2025) - TypeScript
+- [2026](aoc2026) - Python 3.15
