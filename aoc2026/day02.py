@@ -1,3 +1,4 @@
+from collections import Counter
 from pathlib import Path
 
 program = Path("input/02.txt").read_text().strip()
@@ -13,15 +14,24 @@ for x1, c1 in enumerate(pattern):
             dist[c1] = {}
         dist[c1][c2] = d
 
-print(dist)
 
 def travel(program):
     total = 0
     c_prev = "r"
     for c in program:
         total += dist[c_prev][c]
-        print(f"Current {c_prev}, next {c}, will go {dist[c_prev][c]}")
         c_prev = c
     return total
 
-print("Part 1:", travel(program))
+
+def travel2(program):
+    cnt = Counter(program)
+    new_program = ""
+    for c in "rvbgyo":
+        new_program += c * cnt[c]
+    return travel(new_program)
+
+
+if __name__ == "__main__":
+    print("Part 1:", travel(program))
+    print("Part 2:", travel2(program))
