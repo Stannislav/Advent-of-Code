@@ -1,6 +1,6 @@
 import pytest
 
-from day03 import parse_map, count_squares, count_rotated_squares
+from day03 import parse_map, count
 
 
 inputs1 = """
@@ -128,18 +128,13 @@ inputs2 = """
 trees2 = [parse_map(i) for i in inputs2]
 solutions2 = [1, 1, 1, 1, 6, 6, 5, 196]
 
-@pytest.mark.parametrize(
-    ["trees", "solution"],
-    [item for item in zip(trees1, solutions1, strict=True)]
-)
+
+@pytest.mark.parametrize(["trees", "solution"], list(zip(trees1, solutions1, strict=True)))
 def test_count_squares(trees, solution):
-    assert count_squares(trees) == solution
+    assert count(trees, can_rotate=False) == solution
 
 
 
-@pytest.mark.parametrize(
-    ["trees", "solution"],
-    [item for item in zip(trees2, solutions2, strict=True)]
-)
+@pytest.mark.parametrize(["trees", "solution"], list(zip(trees2, solutions2, strict=True)))
 def test_count_rotated_squares(trees, solution):
-    assert count_rotated_squares(trees) == solution
+    assert count(trees) == solution
