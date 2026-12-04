@@ -1,7 +1,9 @@
 from pathlib import Path
 
 
-def count(barcode):
+def solve(barcode):
+    """
+    """
 
     def check_len(n):
         seq = ["?"] * n
@@ -33,5 +35,5 @@ def count(barcode):
 
 if __name__ == "__main__":
     data = Path("input/04.txt").read_text().strip()
-    print("Part 1:", sum(count(line) for line in data.split("\n")))
-    print("part 2:", count(data.replace("\n", "")))
+    print("Part 1:", sum(solve(line) for line in data.split("\n")))
+    print("part 2:", solve(data.replace("\n", "")))
