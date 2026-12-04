@@ -32,5 +32,6 @@ def count(barcode):
 
 
 if __name__ == "__main__":
-    lines = Path("input/04.txt").read_text().strip().split("\n")
-    print("Part 1:", sum(count(line) for line in lines))
+    data = Path("input/04.txt").read_text().strip()
+    print("Part 1:", sum(count(line) for line in data.split("\n")))
+    print("part 2:", count(data.replace("\n", "")))
