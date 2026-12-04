@@ -1,0 +1,26 @@
+import pytest
+
+from day04 import count
+
+"""
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+"""
+
+@pytest.mark.parametrize(
+    ["barcode", "solution"],
+    [
+        ("rgbrgbrgbr", 3),
+        ("?rv", 2),
+        ("o??v???y", 5),
+        ("??bg?v??", 4),
+        ("??b?????", 1),
+        ("???", 1),
+    ]
+)
+def test_count(barcode, solution):
+    assert count(barcode) == solution
