@@ -22,25 +22,33 @@ def parse_op(s):
         return lambda i: i * 10 + a
 
 
-def count(ops, max_iter = None):
+def count(ops, max_iter = -1):
+    # seen means seen as input to op; should skip if occurs again.
     seen = set()
     states = {0}
-    for i in range(3):
+    n_iter = 0
+    while (unseen_states := states - seen):
         next_states = set()
-        for s in states:
+        for s in unseen_states:
             for op in ops:
-                next_states.add(op(s))
+                result = op(s)
+                if result < 10000:
+                    next_states.add(result)
         
-        seen = seen.union(next_states)
+        seen = seen.union(unseen_states)
         states = next_states
 
-    return sum(seen)
+        # tick
+        n_iter += 1
+        if n_iter == max_iter:
+            break
+
+    return sum(seen.union(states))
 
 
 if __name__ == "__main__":
     data = Path("input/05.txt").read_text().strip()
     ops = [parse_op(s) for s in data.split(" ")]
 
-
-        
-    print("Part 1:", count(ops))
+    print("Part 1:", count(ops, max_iter=3))
+    print("Part 2:", count(ops))
