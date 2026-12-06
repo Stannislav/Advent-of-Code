@@ -1,4 +1,4 @@
-from day06 import parse_input, find_centre, find_corners
+from day06 import parse_input, find_centre, find_corners, map_to_grid
 
 data = """
 7-8
@@ -17,3 +17,7 @@ def test_find_corners():
 
 def test_find_centre():
     assert find_centre(edges) == 6
+
+def test_map_to_grid():
+    grid = map_to_grid(edges, (11, 20), (10, 22), (12, 20))
+    assert grid[7] == (12, 22)
