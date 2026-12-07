@@ -105,31 +105,32 @@ def map_to_grid(edges, pos1, pos2, pos3):
 
     # Find remaining points on the row (c1, c2). For each such point p the sum of
     # distances (c1, p) and (p, c2) is equal the distance (c1, c2)
-    d = c1_dist[c2]
-    first_row_nodes = {p for p in edges if c1_dist[p] + c2_dist[p] == d} - {c1, c2}
+    width = c1_dist[c2]
+    first_row_nodes = {p for p in edges if c1_dist[p] + c2_dist[p] == width}
 
     # Find coordinates of the first row
-    grid = {c1: 0, c2: complex(0, d)}
-    reverse_grid = {0: c1, complex(0, d): c2}
-    row, col = (0, 1)
     p = c1
+    pos = 0
+    grid = {p: pos}
+    reverse_grid = {pos: p}
+    first_row_nodes.remove(p)
     while first_row_nodes:
-        for nxt in edges[p]:
-            if nxt in first_row_nodes:
-                grid[nxt] = complex(row, col)
-                reverse_grid[complex(row, col)] = nxt
-                col +=1
-                first_row_nodes.remove(nxt)
-                p = nxt
-                break
+        p = next(n for n in edges[p] if n in first_row_nodes)
+        first_row_nodes.remove(p)
+        pos += 1j
+        grid[p] = pos
+        reverse_grid[pos] = p
 
-    # Fill grid for remaining rows
+    # Fill grid for remaining rows. Pos walks the last known row, nxt are
+    # the nodes connected to it by the only unused edges.
     while len(grid) < len(edges):
-        for col in range(d + 1):
-            p = [x for x in edges[reverse_grid[complex(row, col)]] if x not in grid][0]
-            grid[p] = complex(row + 1, col)
-            reverse_grid[complex(row + 1, col)] = p
-        row += 1
+        pos = pos.real
+        while pos.imag <= width:
+            nxt = next(x for x in edges[reverse_grid[pos]] if x not in grid)
+            grid[nxt] = pos + 1
+            reverse_grid[pos + 1] = nxt
+            pos += 1j
+        pos += 1
 
     # Fix orientation: cross product of vectors (c1, c2) and (c1, c3)
     # projected onto a unit vector must match.
