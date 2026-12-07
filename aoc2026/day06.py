@@ -42,8 +42,10 @@ def find_centre(edges):
 
 def map_to_grid(edges, pos1, pos2, pos3):
     """
-    First put edges on an arbitrary grid. Then, shift, flip, and rotate it
-    to fit the coordinate contraint.
+    First put edges on an arbitrary grid. If the orientation given
+    by the (p1, p2, p3) points is reversed, then mirror the grid. Shift
+    the grid so that p1 matches, then rotate around p1 until p2 matches.
+    Because the orientation matches, p3 should be automatically correct.
 
     How to map to a grid? Choose two adjacent corners and find the edge
     line that connects them. They all form a single row, which fixes their
@@ -81,7 +83,9 @@ def map_to_grid(edges, pos1, pos2, pos3):
     |  |  |
     3--8--7 -> coordinates (2, 0)--(2, 1)--(2, 2)
 
-    Now shift the grid by (10, 20) to match the id=1 node's constraint (11, 20)
+    The orientation is already correct, so no mirrorring is needed.
+
+    Now shift the grid by (10, 20) to match the node 1 constraint (11, 20):
 
     (10, 20)--(10, 21)--(10, 22)
         |         |         |
@@ -89,7 +93,7 @@ def map_to_grid(edges, pos1, pos2, pos3):
         |         |         |
     (12, 20)--(12, 21)--(12, 22)
 
-    Nodes id=2 and id=3 match as well, so, no rotations and reflections are needed.
+    Nodes 2 and 3 match as well, so, no rotation is needed.
     """
 
     # Choose two corners
@@ -128,7 +132,8 @@ def map_to_grid(edges, pos1, pos2, pos3):
             reverse_grid[complex(row + 1, col)] = p
         row += 1
 
-    # Fix orientation
+    # Fix orientation: cross product of vectors (c1, c2) and (c1, c3)
+    # projected onto a unit vector must match.
     def cross(c1, c2, c3):
         v1 = c2 - c1
         v2 = c3 - c1
