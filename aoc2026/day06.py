@@ -40,7 +40,7 @@ def find_centre(edges):
             return k
     raise RuntimeError("centre not found")
 
-def map_to_grid(edges, id1_pos, id2_pos, id3_pos):
+def map_to_grid(edges, pos1, pos2, pos3):
     """
     First put edges on an arbitrary grid. Then, shift, flip, and rotate it
     to fit the coordinate contraint.
@@ -106,15 +106,15 @@ def map_to_grid(edges, id1_pos, id2_pos, id3_pos):
     first_row_nodes = {p for p in edges if c1_dist[p] + c2_dist[p] == d} - {c1, c2}
 
     # Save coordinates of first row
-    grid = {c1: (0, 0), c2: (0, d)}
-    reverse_grid = {(0, 0): c1, (0, d): c2}
+    grid = {c1: 0, c2: complex(0, d)}
+    reverse_grid = {0: c1, complex(0, d): c2}
     row, col = (0, 1)
     p = c1
     while first_row_nodes:
         for nxt in edges[p]:
             if nxt in first_row_nodes:
-                grid[nxt] = (row, col)
-                reverse_grid[(row, col)] = nxt
+                grid[nxt] = complex(row, col)
+                reverse_grid[complex(row, col)] = nxt
                 col +=1
                 first_row_nodes.remove(nxt)
                 p = nxt
@@ -123,41 +123,27 @@ def map_to_grid(edges, id1_pos, id2_pos, id3_pos):
     # Fill grid for remaining rows
     while len(grid) < len(edges):
         for col in range(d + 1):
-            p = [x for x in edges[reverse_grid[(row, col)]] if x not in grid][0]
-            grid[p] = (row + 1, col)
-            reverse_grid[(row + 1, col)] = p
+            p = [x for x in edges[reverse_grid[complex(row, col)]] if x not in grid][0]
+            grid[p] = complex(row + 1, col)
+            reverse_grid[complex(row + 1, col)] = p
         row += 1
 
     # Fix orientation
-    p1p2 = (grid[2][0] - grid[1][0], grid[2][1] - grid[1][1])
-    p1p3 = (grid[3][0] - grid[1][0], grid[3][1] - grid[1][1])
-    p1p2_c = (id2_pos[0] - id1_pos[0], id2_pos[1] - id1_pos[1])
-    p1p3_c = (id3_pos[0] - id1_pos[0], id3_pos[1] - id1_pos[1])
-    cross = (p1p2[0] * p1p3[1] - p1p2[1] * p1p3[0])
-    cross_c = (p1p2_c[0] * p1p3_c[1] - p1p2_c[1] * p1p3_c[0])
-    if cross != cross_c:
-        grid = {p: (r, -c) for p, (r, c) in grid.items()}
+    def cross(c1, c2, c3):
+        v1 = c2 - c1
+        v2 = c3 - c1
+        return v1.real * v2.imag - v1.imag * v2.real
 
-    # Shift grid to match id=1 constraint
-    d_row = id1_pos[0] - grid[1][0]
-    d_col = id1_pos[1] - grid[1][1]
-    grid = {k: (v[0] + d_row, v[1] + d_col) for k, v in grid.items()}
+    if cross(grid[1], grid[2], grid[3]) != cross(pos1, pos2, pos3):
+        grid = {n: pos.conjugate() for n, pos in grid.items()}
 
-    # Rotate grid around node id=1 until node id=2 matches
-    m = ((0, 1), (-1, 0))
-    cnt = 0
-    while grid[2] != id2_pos and cnt < 5:
-        new_grid = {}
-        for p, (r, c) in grid.items():
-            r -= id1_pos[0]
-            c -= id1_pos[1]
-            r_rot = m[0][0] * r + m[0][1] * c
-            c_rot = m[1][0] * r + m[1][1] * c
-            r_rot += id1_pos[0]
-            c_rot += id1_pos[1]
-            new_grid[p] = (r_rot, c_rot)
-        grid = new_grid
-        cnt += 1
+    # Shift grid to match node 1 constraint
+    trans = pos1 - grid[1]
+    grid = {n: pos + trans for n, pos in grid.items()}
+
+    # Rotate grid around node 1 until node 2 matches
+    while grid[2] != pos2:
+        grid = {n: (pos - pos1) * 1j + pos1 for n, pos in grid.items()}
 
     return grid
 
@@ -166,6 +152,6 @@ if __name__ == "__main__":
     data = Path("input/06.txt").read_text().strip()
     edges = parse_input(data)
     print("Part 1:", find_centre(edges))
-    grid = map_to_grid(edges, (47, 30), (29, 59), (56, 35))
-    (a, b) = grid[2026]
-    print("Part 2:", f"{a},{b}")
+    grid = map_to_grid(edges, 47 + 30j, 29 + 59j, 56 + 35j)
+    pos = grid[2026]
+    print("Part 2:", f"{int(pos.real)},{int(pos.imag)}")

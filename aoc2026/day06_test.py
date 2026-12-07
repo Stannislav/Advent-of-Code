@@ -19,5 +19,5 @@ def test_find_centre():
     assert find_centre(edges) == 6
 
 def test_map_to_grid():
-    grid = map_to_grid(edges, (11, 20), (10, 22), (12, 20))
-    assert grid[7] == (12, 22)
+    grid = map_to_grid(edges, 11 + 20j, 10 + 22j, 12 + 20j)
+    assert grid[7] == 12 + 22j
