@@ -13,5 +13,4 @@ D is between E and B
 instructions = parse_instructions(data)
 
 def test_find_pos():
-
     assert find_pos("SHOVEL", instructions) == 10185 + 13797j
