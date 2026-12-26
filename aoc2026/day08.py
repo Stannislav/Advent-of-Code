@@ -14,21 +14,6 @@ def parse_data(data):
     return values[0], int(values[1]), int(values[2])
 
 
-def generate_old(seed, start, length):
-    len_need = start + length
-    
-    
-    def step(s, x):
-        return s + s[x:x + x + 1][::-1]
-    
-    n = 0
-    while len(seed) < len_need:
-        seed = step(seed, n)
-        n += 1
-    
-    return seed[start:start + length]
-
-
 def generate(seed, start, length):
     x = len(seed)
     known = {pos: c for pos, c in enumerate(seed, 1)}
